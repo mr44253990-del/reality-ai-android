@@ -33,7 +33,7 @@ MVVM + Clean Architecture, Jetpack Compose + Navigation Compose, Hilt DI, Room 2
 ## Project layout
 
 ```
-reality-ai/                 Android app (Gradle, Kotlin 2.0.21, AGP 8.5.2)
+reality-ai/                 Android app (Gradle, Kotlin 2.0.21, AGP 8.6.1)
   app/src/main/java/com/rakibul/realityai/
     data/                   Room, DataStore, ML Kit vision, AI providers, memory, knowledge
     domain/                 agents, diagnostics, translation, spatial, learning

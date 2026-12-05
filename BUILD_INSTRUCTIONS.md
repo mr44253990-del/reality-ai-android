@@ -7,7 +7,7 @@ Verify from the real files, not from the research recommendations (they differ �
 | Item | Version in this project | Where it is pinned |
 |---|---|---|
 | JDK | **17** | `app/build.gradle.kts` (`JavaVersion.VERSION_17`, `jvmTarget = "17"`); scaffold log says CI uses JDK 17 |
-| Android Gradle Plugin | **8.5.2** | `gradle/libs.versions.toml` (`agp = "8.5.2"`) |
+| Android Gradle Plugin | **8.6.1** | `gradle/libs.versions.toml` (`agp = "8.6.1"`; bumped from 8.5.2 on 2026-12-05 because androidx.core 1.16.0 requires AGP 8.6.0+ — CI run 47488374295) |
 | Gradle | **8.7** | `gradle/wrapper/gradle-wrapper.properties` (`gradle-8.7-bin.zip`); real wrapper jar + `gradlew`/`gradlew.bat` are in the repo |
 | Kotlin | **2.0.21** | `libs.versions.toml` (`kotlin = "2.0.21"`); KSP `2.0.21-1.0.25` |
 | Android SDK | compileSdk **35**, targetSdk **35**, minSdk **26** | `app/build.gradle.kts` |
@@ -17,7 +17,7 @@ You also need the Android SDK (command-line tools or Android Studio), with SDK p
 
 ### Two stacks — do not mix them
 
-`TECHNICAL_RESEARCH.md` (written after the scaffold) recommends a newer stack: AGP 9.5, Kotlin 2.4.21, targetSdk 36, compileSdk 37, SceneView 4.79.0, JDK 21 — because SceneView 4.79.0 ships Java 21 bytecode and needs JVM target 21. **The scaffold deliberately uses the older stack** (AGP 8.5.2 + Kotlin 2.0.21 + SceneView 2.3.0, which pins Filament 1.56.0 / ARCore 1.48.0 / Kotlin 2.0.21). SceneView 4.x is a different API from 2.x. Build this project with **JDK 17** as written. Upgrading to the research stack is a separate, deliberate migration (targetSdk 36 is also a Play requirement — see below), not a drive-by version bump.
+`TECHNICAL_RESEARCH.md` (written after the scaffold) recommends a newer stack: AGP 9.5, Kotlin 2.4.21, targetSdk 36, compileSdk 37, SceneView 4.79.0, JDK 21 — because SceneView 4.79.0 ships Java 21 bytecode and needs JVM target 21. **The scaffold deliberately uses the older stack** (AGP 8.6.1 + Kotlin 2.0.21 + SceneView 2.3.0, which pins Filament 1.56.0 / ARCore 1.48.0 / Kotlin 2.0.21). SceneView 4.x is a different API from 2.x. Build this project with **JDK 17** as written. Upgrading to the research stack is a separate, deliberate migration (targetSdk 36 is also a Play requirement — see below), not a drive-by version bump.
 
 ### targetSdk 35 vs Play's API 36 mandate
 
@@ -42,23 +42,14 @@ Notes:
 
 ## GitHub Actions build
 
-**Status: NOT IMPLEMENTED — no workflow file exists yet.** No `.github/workflows/` directory was found in this workspace, and no repo has been created from here. This docs pass was told not to create a repo or CI files. When the parent agent creates them, the workflow should (per the scaffold's stated plan):
+**Status: IMPLEMENTED and GREEN since 2026-12-05.** Workflow: `.github/workflows/android.yml` in https://github.com/mr44253990-del/reality-ai-android — green run **47489959007** (commit `4399ff9`): `assembleDebug` + `testDebugUnitTest` 51/51 pass, debug APK uploaded as artifact `reality-ai-debug-apk`. The workflow:
 
-1. Check out the repo.
-2. Set up **JDK 17** (e.g. `actions/setup-java@v4`, Temurin 17) — **not** JDK 21; the project targets JVM 17 and SceneView 2.3.0 matches Kotlin 2.0.21.
-3. Set up the Android SDK (`android-actions/setup-android` or the SDK preinstalled on `ubuntu-latest`).
-4. Run `./gradlew assembleDebug` (from `reality-ai/`), then `./gradlew testDebugUnitTest`.
-5. Upload the debug APK as an artifact.
-6. Separately, run `connectedDebugAndroidTest` on an emulator (`reactivecircus/android-emulator-runner`) for the instrumented Room test.
-
-Suggested job commands (to be placed in the workflow by whoever creates it — not verified by running them):
-
-```yaml
-- uses: actions/setup-java@v4
-  with: { distribution: temurin, java-version: '17' }
-- run: ./gradlew assembleDebug testDebugUnitTest
-  working-directory: reality-ai
-```
+1. Checks out the repo.
+2. Sets up **JDK 17** (`actions/setup-java@v4`, Temurin 17) — **not** JDK 21; the project targets JVM 17 and SceneView 2.3.0 matches Kotlin 2.0.21.
+3. Installs SDK platform 35 + build-tools 35.0.0 via the runner's preinstalled cmdline-tools `sdkmanager`. (Do NOT use `android-actions/setup-android@v3` — it runs `sdkmanager tools`, a package that no longer exists; run 47488164071 failed on exactly that.)
+4. Runs `./gradlew assembleDebug` (from `reality-ai/`), then `./gradlew testDebugUnitTest`.
+5. Uploads the debug APK as an artifact (plus unit-test reports on failure/success).
+6. Not yet done: run `connectedDebugAndroidTest` on an emulator (`reactivecircus/android-emulator-runner`) for the instrumented Room test.
 
 ## Backend build / run
 
