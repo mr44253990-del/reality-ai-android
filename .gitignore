@@ -1,0 +1,38 @@
+# Android
+*.iml
+.gradle/
+local.properties
+*.keystore
+*.jks
+build/
+reality-ai/app/build/
+reality-ai/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Python (backend)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+*.DS_Store
+Thumbs.db
+
+# Goal workspace internals (not part of the repo)
+GOAL.md
+agent_notes/
+briefs/
+crons/
+files/
+hidden_files/
+references/
