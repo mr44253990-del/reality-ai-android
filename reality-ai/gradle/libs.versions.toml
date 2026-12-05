@@ -1,6 +1,10 @@
 [versions]
 # Toolchain — verified against AGP 8.5.2 / Kotlin 2.0.21 compatibility.
-agp = "8.5.2"
+# AGP 8.6.1 (was 8.5.2): androidx.core:core(-ktx):1.16.0, pulled in by the
+# Compose/Camerax dependency set, requires AGP 8.6.0+ (CI run 47488374295,
+# checkDebugAarMetadata). Minimal bump — Gradle stays 8.7, JDK 17, Kotlin
+# 2.0.21, SceneView 2.3.0 unchanged.
+agp = "8.6.1"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.25"
 hilt = "2.51.1"
