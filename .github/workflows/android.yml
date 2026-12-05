@@ -34,8 +34,16 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # NOTE: android-actions/setup-android@v3 was removed 2026-12-05 — it
+      # fails on ubuntu-latest because it runs `sdkmanager tools`, a package
+      # that no longer exists. The runner already ships an Android SDK
+      # ($ANDROID_HOME); just make sure platform 35 + build-tools 35.0.0
+      # (AGP 8.5.2's default) are present and licences are accepted.
+      - name: Ensure Android SDK platform 35
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
