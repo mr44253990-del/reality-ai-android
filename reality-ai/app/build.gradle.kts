@@ -81,7 +81,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.mlkit.object.detection)
+    implementation(libs.mlkit.objectdetection)
     implementation(libs.mlkit.image.labeling)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.translate)

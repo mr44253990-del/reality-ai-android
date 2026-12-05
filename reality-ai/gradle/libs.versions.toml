@@ -67,7 +67,11 @@ androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", 
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
-mlkit-object-detection = { group = "com.google.mlkit", name = "object-detection", version.ref = "mlkitObjectDetection" }
+# Alias is "mlkit-objectdetection" (one word) on purpose: the natural alias
+# "mlkit-object-detection" generates the Kotlin accessor libs.mlkit.object.detection,
+# and "object" is a Kotlin keyword, so the build script fails to parse
+# ("Expecting a class body" at app/build.gradle.kts:84). Artifact unchanged.
+mlkit-objectdetection = { group = "com.google.mlkit", name = "object-detection", version.ref = "mlkitObjectDetection" }
 mlkit-image-labeling = { group = "com.google.mlkit", name = "image-labeling", version.ref = "mlkitImageLabeling" }
 # Bundled Latin-script text recognition (v2). NOTE: the artifact is
 # "text-recognition", not "text-recognition-latin".
