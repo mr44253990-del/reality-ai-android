@@ -69,17 +69,20 @@ fun AssistantScreen(
     var listening by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
-    // Text-to-speech for voice output.
+    // Text-to-speech for voice output. NOTE: the init callback cannot refer
+    // to `tts` itself (the value is still being created), so the engine is
+    // captured through a holder first.
+    val ttsHolder = remember { arrayOfNulls<TextToSpeech>(1) }
     val tts = remember {
         TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 try {
-                    tts.language = Locale.US
+                    ttsHolder[0]?.language = Locale.US
                 } catch (_: Exception) {
                     // Engine keeps its default language.
                 }
             }
-        }
+        }.also { ttsHolder[0] = it }
     }
     DisposableEffect(Unit) {
         onDispose {

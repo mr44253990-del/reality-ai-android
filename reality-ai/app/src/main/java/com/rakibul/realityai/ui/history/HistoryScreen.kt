@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.stickyHeader
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +63,9 @@ fun HistoryScreen(
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             grouped.forEach { (day, items) ->
-                stickyHeader {
+                // Plain day header (not LazyListScope.stickyHeader: that API
+                // is experimental and its import failed to resolve in CI).
+                item(key = "header-$day") {
                     Text(
                         text = day,
                         style = MaterialTheme.typography.titleMedium,

@@ -1,6 +1,8 @@
 package com.rakibul.realityai.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,12 +12,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +46,6 @@ import com.rakibul.realityai.ui.components.SectionHeader
  * saved encrypted on-device only — nothing is hard-coded, and the key
  * value is never displayed back in plain text.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -74,9 +74,11 @@ fun SettingsScreen(
 
         GlassCard {
             SectionHeader(title = "AI provider")
-            ExposedDropdownMenuBox(
-                expanded = providerExpanded,
-                onExpandedChange = { providerExpanded = it },
+            // Plain DropdownMenu instead of ExposedDropdownMenuBox: the
+            // ExposedDropdownMenu / menuAnchor symbols do not resolve
+            // against the Material3 version from Compose BOM 2024.09.00
+            // in CI (run 47488566609). Same behaviour, stable APIs.
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),
@@ -86,12 +88,15 @@ fun SettingsScreen(
                     onValueChange = {},
                     readOnly = true,
                     label = { Text("Provider") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = providerExpanded) },
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth(),
+                    trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                ExposedDropdownMenu(
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { providerExpanded = true },
+                )
+                DropdownMenu(
                     expanded = providerExpanded,
                     onDismissRequest = { providerExpanded = false },
                 ) {

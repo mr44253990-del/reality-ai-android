@@ -1,7 +1,7 @@
 package com.rakibul.realityai.data.ai
 
 import com.rakibul.realityai.data.local.SettingsStore
-import com.rakibul.realityai.domain.model.AiProvider
+import com.rakibul.realityai.domain.model.AiProvider as AiProviderConfig
 import com.rakibul.realityai.domain.model.AppSettings
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,7 +31,7 @@ class AiProviderFactory @Inject constructor(
             ?: return null
         val model = settings.model.ifBlank { defaultModel(settings.provider) }
         val apiKey = settingsStore.getApiKey()
-        if (settings.provider != AiProvider.OLLAMA && apiKey.isNullOrBlank()) return null
+        if (settings.provider != AiProviderConfig.OLLAMA && apiKey.isNullOrBlank()) return null
         return OpenAiCompatibleProvider(baseUrl = baseUrl, model = model, apiKey = apiKey)
     }
 
@@ -39,8 +39,8 @@ class AiProviderFactory @Inject constructor(
         isConfigured(settingsStore.settings.first())
 
     fun isConfigured(settings: AppSettings): Boolean {
-        if (settings.provider == AiProvider.OFFLINE || settings.offlineOnly) return false
-        if (settings.provider == AiProvider.OLLAMA) return true
+        if (settings.provider == AiProviderConfig.OFFLINE || settings.offlineOnly) return false
+        if (settings.provider == AiProviderConfig.OLLAMA) return true
         // OpenAI-compatible and Gemini need a saved key.
         return settings.hasApiKey
     }
@@ -49,32 +49,32 @@ class AiProviderFactory @Inject constructor(
     suspend fun describeStatus(): String {
         val settings = settingsStore.settings.first()
         return when {
-            settings.provider == AiProvider.OFFLINE ->
+            settings.provider == AiProviderConfig.OFFLINE ->
                 "No AI provider selected (Offline only). Choose a provider in Settings."
             settings.offlineOnly ->
                 "Offline only is switched on. Turn it off in Settings to use the cloud provider."
-            settings.provider == AiProvider.OLLAMA ->
+            settings.provider == AiProviderConfig.OLLAMA ->
                 "Ollama (local server) selected. No API key needed."
             !settings.hasApiKey ->
-                "Provider ${AiProvider.displayName(settings.provider)} selected, but no API key is saved. Add one in Settings."
+                "Provider ${AiProviderConfig.displayName(settings.provider)} selected, but no API key is saved. Add one in Settings."
             else ->
-                "Provider ${AiProvider.displayName(settings.provider)} configured " +
+                "Provider ${AiProviderConfig.displayName(settings.provider)} configured " +
                     "(model: ${settings.model.ifBlank { defaultModel(settings.provider) }})."
         }
     }
 
     companion object {
         fun defaultBaseUrl(provider: String): String? = when (provider) {
-            AiProvider.OPENAI_COMPATIBLE -> "https://api.openai.com/v1/"
-            AiProvider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/openai/"
-            AiProvider.OLLAMA -> "http://10.0.2.2:11434/v1/"
+            AiProviderConfig.OPENAI_COMPATIBLE -> "https://api.openai.com/v1/"
+            AiProviderConfig.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/openai/"
+            AiProviderConfig.OLLAMA -> "http://10.0.2.2:11434/v1/"
             else -> null
         }
 
         fun defaultModel(provider: String): String = when (provider) {
-            AiProvider.OPENAI_COMPATIBLE -> "gpt-4o-mini"
-            AiProvider.GEMINI -> "gemini-2.0-flash"
-            AiProvider.OLLAMA -> "llama3.1"
+            AiProviderConfig.OPENAI_COMPATIBLE -> "gpt-4o-mini"
+            AiProviderConfig.GEMINI -> "gemini-2.0-flash"
+            AiProviderConfig.OLLAMA -> "llama3.1"
             else -> ""
         }
     }

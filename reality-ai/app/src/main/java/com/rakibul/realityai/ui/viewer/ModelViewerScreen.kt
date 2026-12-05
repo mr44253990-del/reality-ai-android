@@ -68,9 +68,11 @@ fun ModelViewerScreen(viewModel: ModelViewerViewModel = hiltViewModel()) {
             if (instance == null) {
                 viewModel.onLoadFailed("Could not load this model. Check the file is a valid .glb/.gltf and try again.")
             } else {
-                modelNode = ModelNode(modelInstance = instance).apply {
-                    scaleToUnits = state.scale
-                }
+                // SceneView 2.3.0: scaleToUnits is a ModelNode constructor
+                // parameter, not a property (verified against the 2.3.0
+                // sources on Maven Central); it is applied in init via
+                // scaleToUnitCube().
+                modelNode = ModelNode(modelInstance = instance, scaleToUnits = state.scale)
                 viewModel.onLoadSucceeded()
             }
         }
@@ -86,9 +88,11 @@ fun ModelViewerScreen(viewModel: ModelViewerViewModel = hiltViewModel()) {
         previousNode = modelNode
     }
 
-    // Live size changes apply to the loaded node directly.
+    // Live size changes apply to the loaded node directly. scaleToUnitCube
+    // recomputes the scale from the model's bounding box each call, so
+    // slider moves do not compound.
     LaunchedEffect(state.scale) {
-        modelNode?.scaleToUnits = state.scale
+        modelNode?.scaleToUnitCube(state.scale)
     }
 
     Column(
