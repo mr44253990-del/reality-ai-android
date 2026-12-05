@@ -51,11 +51,49 @@ class TranslatorService @Inject constructor() {
             .map { LanguageOption(code = it, displayName = displayNameFor(it)) }
             .sortedBy { it.displayName }
 
-    /** Display name in English ("English", "Bengali", …) — deterministic for tests. */
+    /**
+     * Display name in English ("English", "Bengali", …) — deterministic.
+     * A curated map is used first on purpose: java.util.Locale's English
+     * names differ between runtimes (the CI JDK calls "bn" "Bangla" while
+     * Android calls it "Bengali" — CI run 47489586672 failed on exactly
+     * that), so the language picker would show different names on different
+     * devices. Anything not in the map falls back to Locale.
+     */
     fun displayNameFor(languageTag: String): String {
         if (languageTag == "und") return "Unknown"
+        ENGLISH_NAMES[languageTag]?.let { return it }
         val name = Locale.forLanguageTag(languageTag).getDisplayLanguage(Locale.ENGLISH)
         return name.ifBlank { languageTag }
+    }
+
+    companion object {
+        private val ENGLISH_NAMES = mapOf(
+            "en" to "English", "bn" to "Bengali", "es" to "Spanish",
+            "hi" to "Hindi", "ar" to "Arabic", "fr" to "French",
+            "de" to "German", "pt" to "Portuguese", "ru" to "Russian",
+            "ja" to "Japanese", "zh" to "Chinese", "ko" to "Korean",
+            "it" to "Italian", "ur" to "Urdu", "tr" to "Turkish",
+            "nl" to "Dutch", "sv" to "Swedish", "pl" to "Polish",
+            "uk" to "Ukrainian", "vi" to "Vietnamese", "th" to "Thai",
+            "id" to "Indonesian", "ms" to "Malay", "ta" to "Tamil",
+            "te" to "Telugu", "mr" to "Marathi", "pa" to "Punjabi",
+            "gu" to "Gujarati", "kn" to "Kannada", "ml" to "Malayalam",
+            "fa" to "Persian", "ne" to "Nepali", "si" to "Sinhala",
+            "my" to "Burmese", "km" to "Khmer", "am" to "Amharic",
+            "sw" to "Swahili", "af" to "Afrikaans", "sq" to "Albanian",
+            "hy" to "Armenian", "eu" to "Basque", "be" to "Belarusian",
+            "bs" to "Bosnian", "bg" to "Bulgarian", "ca" to "Catalan",
+            "hr" to "Croatian", "cs" to "Czech", "da" to "Danish",
+            "et" to "Estonian", "fi" to "Finnish", "ka" to "Georgian",
+            "el" to "Greek", "hu" to "Hungarian", "is" to "Icelandic",
+            "ga" to "Irish", "he" to "Hebrew", "iw" to "Hebrew",
+            "la" to "Latin", "lv" to "Latvian", "lt" to "Lithuanian",
+            "mk" to "Macedonian", "mt" to "Maltese", "no" to "Norwegian",
+            "nb" to "Norwegian Bokmål", "ro" to "Romanian", "sr" to "Serbian",
+            "sk" to "Slovak", "sl" to "Slovenian", "so" to "Somali",
+            "su" to "Sundanese", "cy" to "Welsh", "yi" to "Yiddish",
+            "yo" to "Yoruba", "zu" to "Zulu",
+        )
     }
 
     /** ML Kit translate code for a BCP 47 tag, or null when unsupported. */
