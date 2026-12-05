@@ -25,8 +25,19 @@ import kotlinx.coroutines.tasks.await
 @Singleton
 class TranslatorService @Inject constructor() {
 
-    private val languageIdentifier = LanguageIdentification.getClient()
-    private val remoteModelManager = RemoteModelManager.getInstance()
+    // ML Kit clients are created LAZILY, not in the constructor: both
+    // LanguageIdentification.getClient() and RemoteModelManager.getInstance()
+    // need an initialised MlKitContext (i.e. a running Android app) and
+    // throw IllegalStateException in plain JVM unit tests (CI run
+    // 47489034132: all 4 TranslatorLanguageTest cases failed at
+    // TranslatorService.<init>). The pure helpers below (supportedLanguages,
+    // displayNameFor, toTranslateLanguage) must stay usable without a
+    // client, so construction never touches ML Kit.
+    private val languageIdentifierLazy = lazy { LanguageIdentification.getClient() }
+    private val languageIdentifier: com.google.mlkit.nl.languageid.LanguageIdentifier
+        get() = languageIdentifierLazy.value
+    private val remoteModelManagerLazy = lazy { RemoteModelManager.getInstance() }
+    private val remoteModelManager get() = remoteModelManagerLazy.value
     private val translators = mutableMapOf<Pair<String, String>, Translator>()
 
     /** BCP 47 tag of the most likely language, or "und" when undetermined. */
@@ -93,7 +104,10 @@ class TranslatorService @Inject constructor() {
     fun close() {
         translators.values.forEach { runCatching { it.close() } }
         translators.clear()
-        runCatching { languageIdentifier.close() }
+        // Only close the identifier if it was ever created.
+        if (languageIdentifierLazy.isInitialized()) {
+            runCatching { languageIdentifier.close() }
+        }
     }
 }
 
